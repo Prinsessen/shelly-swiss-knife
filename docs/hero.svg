@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1a2b"/>
+      <stop offset="1" stop-color="#1c2b45"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0453a"/>
+      <stop offset="0.55" stop-color="#d42a22"/>
+      <stop offset="1" stop-color="#9e1712"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="0.5" stop-color="#c3cad2"/>
+      <stop offset="1" stop-color="#8d96a1"/>
+    </linearGradient>
+    <linearGradient id="steelEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9edf1"/>
+      <stop offset="1" stop-color="#9aa3ad"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3f47"/>
+      <stop offset="1" stop-color="#16191d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe7a0"/>
+      <stop offset="1" stop-color="#c9952f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3d8bff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3d8bff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- background -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <circle cx="420" cy="330" r="330" fill="url(#glow)"/>
+  <!-- radio waves behind the knife -->
+  <g fill="none" stroke="#5aa2ff" stroke-linecap="round" stroke-opacity="0.13" stroke-width="6">
+    <path d="M700 170 a170 170 0 0 1 0 240"/>
+    <path d="M745 120 a240 240 0 0 1 0 340"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <!-- ===== tools fanned up from the two pivots (190,380) and (650,380) ===== -->
+    <!-- Bluetooth tool, left pivot, nearly upright -->
+    <g transform="translate(190 380) rotate(-98)">
+      <rect x="0" y="-12" width="200" height="24" rx="12" fill="url(#steelEdge)" stroke="#6f7883" stroke-width="2"/>
+      <g transform="translate(232 0) rotate(98)">
+        <circle r="40" fill="#2f6fe0" stroke="#dfe8ff" stroke-width="5"/>
+        <path d="M-11 -10 L11 10 L0 21 L0 -21 L11 -10 L-11 10" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+    <!-- main blade, left pivot -->
+    <g transform="translate(190 380) rotate(-38)">
+      <path d="M0 -18 L250 -22 Q330 -20 372 0 Q330 13 250 19 L0 18 Z" fill="url(#steel)" stroke="#6f7883" stroke-width="2"/>
+      <path d="M14 8 L250 8 Q318 7 356 2" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="2"/>
+      <rect x="18" y="-9" width="26" height="6" rx="3" fill="#7b848e"/>
+    </g>
+    <!-- Wi-Fi tool, right pivot, nearly upright -->
+    <g transform="translate(650 380) rotate(-82)">
+      <rect x="0" y="-12" width="190" height="24" rx="12" fill="url(#steelEdge)" stroke="#6f7883" stroke-width="2"/>
+      <g transform="translate(226 0) rotate(82)">
+        <circle r="40" fill="#1fa37a" stroke="#d9fff1" stroke-width="5"/>
+        <circle cx="0" cy="14" r="6" fill="#ffffff"/>
+        <path d="M-15 1 a21 21 0 0 1 30 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-26 -11 a37 37 0 0 1 52 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+      </g>
+    </g>
+    <!-- key tool, right pivot -->
+    <g transform="translate(650 380) rotate(-151)">
+      <rect x="0" y="-10" width="120" height="20" rx="10" fill="url(#steelEdge)" stroke="#6f7883" stroke-width="2"/>
+      <rect x="110" y="-8" width="110" height="16" rx="4" fill="url(#gold)" stroke="#9c7322" stroke-width="1.5"/>
+      <rect x="128" y="6" width="12" height="18" rx="2" fill="url(#gold)" stroke="#9c7322" stroke-width="1.5"/>
+      <rect x="150" y="6" width="12" height="12" rx="2" fill="url(#gold)" stroke="#9c7322" stroke-width="1.5"/>
+      <circle cx="250" cy="0" r="32" fill="none" stroke="url(#gold)" stroke-width="14"/>
+      <circle cx="250" cy="0" r="39" fill="none" stroke="#9c7322" stroke-width="1.5"/>
+    </g>
+
+    <!-- ===== the handle: a red ESP32-C3 board ===== -->
+    <g>
+      <rect x="120" y="318" width="600" height="124" rx="62" fill="url(#red)" stroke="#7a0f0b" stroke-width="3"/>
+      <!-- steel liner peeking out -->
+      <rect x="132" y="436" width="576" height="8" rx="4" fill="#b7bec6" opacity="0.9"/>
+      <!-- castellated pads along both edges -->
+      <g fill="url(#gold)">
+        <rect x="236" y="320" width="14" height="10" rx="2"/><rect x="268" y="320" width="14" height="10" rx="2"/>
+        <rect x="300" y="320" width="14" height="10" rx="2"/><rect x="332" y="320" width="14" height="10" rx="2"/>
+        <rect x="364" y="320" width="14" height="10" rx="2"/><rect x="396" y="320" width="14" height="10" rx="2"/>
+        <rect x="428" y="320" width="14" height="10" rx="2"/><rect x="460" y="320" width="14" height="10" rx="2"/>
+        <rect x="492" y="320" width="14" height="10" rx="2"/>
+        <rect x="236" y="428" width="14" height="10" rx="2"/><rect x="268" y="428" width="14" height="10" rx="2"/>
+        <rect x="300" y="428" width="14" height="10" rx="2"/><rect x="332" y="428" width="14" height="10" rx="2"/>
+        <rect x="364" y="428" width="14" height="10" rx="2"/><rect x="396" y="428" width="14" height="10" rx="2"/>
+        <rect x="428" y="428" width="14" height="10" rx="2"/><rect x="460" y="428" width="14" height="10" rx="2"/>
+        <rect x="492" y="428" width="14" height="10" rx="2"/>
+      </g>
+      <!-- copper traces -->
+      <g fill="none" stroke="#ffb199" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round">
+        <path d="M243 330 V350 H300"/><path d="M275 330 V344 H330"/>
+        <path d="M499 428 V410 H470"/><path d="M467 428 V404 H440"/>
+        <path d="M243 428 V412 H290"/>
+      </g>
+      <!-- USB-C at the left end -->
+      <rect x="96" y="358" width="52" height="44" rx="14" fill="url(#steel)" stroke="#6f7883" stroke-width="2"/>
+      <rect x="106" y="372" width="32" height="16" rx="8" fill="#2b3036"/>
+      <!-- meander antenna at the right end -->
+      <path d="M568 342 H616 V354 H576 V366 H616 V378 H576 V390 H616 V402 H576 V414 H616" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+      <!-- the chip -->
+      <g>
+        <g fill="#c9cfd6">
+          <rect x="371" y="346" width="4" height="10"/><rect x="383" y="346" width="4" height="10"/><rect x="395" y="346" width="4" height="10"/>
+          <rect x="407" y="346" width="4" height="10"/><rect x="419" y="346" width="4" height="10"/><rect x="431" y="346" width="4" height="10"/>
+          <rect x="371" y="404" width="4" height="10"/><rect x="383" y="404" width="4" height="10"/><rect x="395" y="404" width="4" height="10"/>
+          <rect x="407" y="404" width="4" height="10"/><rect x="419" y="404" width="4" height="10"/><rect x="431" y="404" width="4" height="10"/>
+        </g>
+        <rect x="362" y="354" width="82" height="52" rx="5" fill="url(#chip)" stroke="#0b0d10" stroke-width="2"/>
+        <circle cx="372" cy="364" r="3" fill="#5c636c"/>
+        <text x="403" y="378" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="bold" fill="#d6dbe1">ESP32</text>
+        <text x="403" y="395" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="bold" fill="#d6dbe1">-C3</text>
+      </g>
+      <!-- shield emblem -->
+      <g transform="translate(262 380)">
+        <path d="M-26 -28 H26 V4 Q26 26 0 34 Q-26 26 -26 4 Z" fill="#ffffff"/>
+        <path d="M-6 -18 H6 V-6 H18 V6 H6 V18 H-6 V6 H-18 V-6 H-6 Z" fill="#d42a22"/>
+      </g>
+      <!-- two LEDs -->
+      <circle cx="522" cy="366" r="6" fill="#4dff88" stroke="#0b5" stroke-width="1.5"/>
+      <circle cx="522" cy="394" r="6" fill="#4d9bff" stroke="#05b" stroke-width="1.5"/>
+      <!-- pivot rivets -->
+      <circle cx="190" cy="380" r="13" fill="url(#steel)" stroke="#6f7883" stroke-width="2"/>
+      <circle cx="650" cy="380" r="13" fill="url(#steel)" stroke="#6f7883" stroke-width="2"/>
+      <!-- highlight -->
+      <path d="M180 330 H660" stroke="#ffffff" stroke-opacity="0.28" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- ===== text ===== -->
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="800" y="268" font-size="62" font-weight="bold" fill="#ffffff">Shelly</text>
+    <text x="800" y="338" font-size="62" font-weight="bold" fill="#ffffff">Swiss Knife</text>
+    <rect x="802" y="362" width="120" height="6" rx="3" fill="#e0352b"/>
+    <text x="802" y="410" font-size="24" fill="#c9d4e5">Encrypt your Shelly BLU devices</text>
+    <text x="802" y="444" font-size="24" fill="#c9d4e5">from a pocket web tool</text>
+    <text x="802" y="500" font-size="19" fill="#7f93b3" font-family="DejaVu Sans Mono, monospace">ESP32-C3 · BTHome · no app · no cloud</text>
+  </g>
+</svg>

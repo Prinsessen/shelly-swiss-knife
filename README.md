@@ -1,5 +1,7 @@
 # Shelly Swiss Knife
 
+![Shelly Swiss Knife: an ESP32-C3 board as a pocket knife, with Bluetooth, Wi-Fi, a blade and a key](docs/hero.png)
+
 A pocket tool for **Shelly BLU** Bluetooth devices, built on a 3-euro
 **ESP32-C3 SuperMini**. From a web page on your phone it can:
 
