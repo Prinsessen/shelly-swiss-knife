@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelly Swiss Knife</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2129;--mute:#6b7280;--line:#e3e6ea;--red:#d52b1e;--ok:#15803d;--warn:#b45309;--blue:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--bg:#121417;--card:#1c1f24;--ink:#e8eaed;--mute:#9aa1ab;--line:#2c3138;--ok:#4ade80;--warn:#fbbf24;--blue:#93c5fd}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--red);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header .cross{width:30px;height:30px;background:#fff;border-radius:6px;position:relative;flex:none}
+header .cross:before,header .cross:after{content:"";position:absolute;background:var(--red);left:12px;top:5px;width:6px;height:20px}
+header .cross:after{left:5px;top:12px;width:20px;height:6px}
+header h1{font-size:19px;margin:0}header small{opacity:.85;display:block;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.hint{color:var(--mute);font-size:13px;margin:4px 0}
+.dev{border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin:6px 0;cursor:pointer}
+.dev.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.dev .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dev b{font-weight:600}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;border:1px solid currentColor;margin-left:4px}
+.b-pair{color:var(--ok);animation:pulse 1s infinite}.b-enc{color:var(--blue)}.b-plain{color:var(--warn)}.b-ver{color:var(--ok)}
+@keyframes pulse{50%{opacity:.35}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);min-width:0}
+input.pin{width:8.5em}input.key{flex:1 1 18em}
+button{font:inherit;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}button:disabled{opacity:.5;cursor:default}
+button.small{padding:3px 9px;font-size:12px}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--bg);border-radius:7px;padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.result{border:2px solid var(--ok);border-radius:9px;padding:10px;margin-top:10px}
+.result .v{font-family:ui-monospace,Menlo,monospace;font-size:16px;word-break:break-all}
+.err{color:var(--red);font-weight:600}
+.ev{display:flex;gap:8px;font-size:13px;border-bottom:1px solid var(--line);padding:4px 0}
+.ev .t{color:var(--mute);flex:none;width:3.2em;text-align:right}.ev.decrypted .x{color:var(--ok)}.ev.error .x{color:var(--red)}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="cross"></div><div><h1>Shelly Swiss Knife</h1><small id="info">Shelly BLU tools - no app, no cloud</small></div></header>
+<main>
+
+<div class="card">
+  <h2>Devices nearby <span class="hint" id="count"></span></h2>
+  <p class="hint">Put a device in <b>pairing mode</b> by holding its button for more than 10 seconds (it stays in pairing mode for 1 minute). Tap a device to work on it.</p>
+  <div id="devs"><p class="hint">Scanning...</p></div>
+</div>
+
+<div class="card" id="act" hidden>
+  <h2><span id="actTitle"></span><button class="small" onclick="sel=null;draw()">Close</button></h2>
+  <div class="hint mono" id="actMac"></div>
+  <div class="hint" id="actState"></div>
+  <div class="row" style="margin-top:12px"><label for="label"><b>Name</b></label><input id="label" maxlength="32" placeholder="e.g. Garage, car" autocomplete="off"><button class="small" onclick="saveName()">Save name</button></div>
+  <p class="hint">Your own name for it, kept on this tool (the device itself only says what model it is).</p>
+  <div class="row" style="margin-top:12px"><label for="pin"><b>PIN</b></label><input class="pin mono" id="pin" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="off"></div>
+  <p class="hint">The device's PIN, if it has one. For <b>Encrypt</b>: the new PIN to give it - leave empty for a random one.</p>
+
+  <h3 style="font-size:14px;margin:14px 0 2px">Encrypt</h3>
+  <p class="hint">Turns BTHome encryption on. The device makes a new random key; you get its PIN and key. Encryption can only be turned off again by a factory reset.</p>
+  <div class="row"><button class="main" onclick="encrypt()">Encrypt</button></div>
+
+  <h3 style="font-size:14px;margin:14px 0 2px">Read key</h3>
+  <p class="hint">For a device that is already encrypted: needs its PIN above.</p>
+  <div class="row"><button onclick="readKey()">Read key</button></div>
+
+  <h3 style="font-size:14px;margin:14px 0 2px">Verify</h3>
+  <p class="hint">Decrypts the device's messages with a key, so you can see the key works. Press the device after starting.</p>
+  <div class="row"><input class="key mono" id="verKey" maxlength="32" placeholder="32 hex characters"><button onclick="verify()">Verify</button><button onclick="verifyStop()">Stop</button></div>
+
+  <h3 style="font-size:14px;margin:14px 0 2px">Factory reset</h3>
+  <p class="hint">Back to default settings, unencrypted. An encrypted device needs its PIN above.</p>
+  <div class="row"><button onclick="factoryReset()">Factory reset</button></div>
+</div>
+
+<div class="card" id="jobCard" hidden>
+  <h2>Job <span id="jobStatus" class="hint"></span></h2>
+  <div class="log" id="jobLog"></div>
+  <div id="jobResult"></div>
+</div>
+
+<div class="card">
+  <h2>Live messages <label class="hint"><input type="checkbox" id="onlySel"> selected device only</label></h2>
+  <div id="evs"><p class="hint">Messages from BTHome devices appear here.</p></div>
+</div>
+
+<div class="card">
+  <details id="settings"><summary>Settings</summary>
+    <h3 style="font-size:14px;margin:12px 0 2px">This tool's Wi-Fi password</h3>
+    <p class="hint">8 to 63 characters. It is also the login when you open the page from your home network. The tool restarts; join its Wi-Fi again with the new password.</p>
+    <div class="row"><input id="wpw" type="password" placeholder="new password" autocomplete="off"><button onclick="wifiPw()">Save</button></div>
+
+    <h3 style="font-size:14px;margin:14px 0 2px">Home Wi-Fi</h3>
+    <p class="hint" id="homeState"></p>
+    <p class="hint">Let the tool join your home network as well, so a computer there can open this page (and copy keys) at <span class="mono" id="homeHost">shelly-swiss-knife.local</span>. Its own Wi-Fi stays on. From the home network the page asks for a login: any user name, this tool's Wi-Fi password.</p>
+    <div class="row"><input id="hssid" placeholder="home network name" autocomplete="off"><input id="hpw" type="password" placeholder="home network password" autocomplete="off"></div>
+    <div class="row" id="toolPwRow" style="display:none"><input id="htool" type="password" placeholder="new password for this tool (8+)" autocomplete="off"></div>
+    <div class="row"><button onclick="homeWifi()">Join</button><button onclick="homeForget()">Forget</button></div>
+
+    <h3 style="font-size:14px;margin:14px 0 2px">Names</h3>
+    <p class="hint">Your names for the devices, as text: keep a copy somewhere safe, or paste it into another Swiss Knife.</p>
+    <textarea id="namesTxt" class="mono" rows="4" style="width:100%;box-sizing:border-box;font-size:12.5px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)" placeholder='{"AA:BB:CC:DD:EE:FF": "Garage"}'></textarea>
+    <div class="row"><button onclick="namesExport()">Export</button><button onclick="copy($('namesTxt').value,this)">Copy</button><button onclick="namesImport()">Import</button></div>
+
+    <h3 style="font-size:14px;margin:14px 0 2px">Firmware update</h3>
+    <p class="hint">Running <b id="fwVer">?</b>. Pick the file ending in <span class="mono">-update.bin</span> from the Releases page. Names, pairings and Wi-Fi settings stay. If the new firmware does not start properly, the tool goes back to this one by itself.</p>
+    <div class="row"><input id="fwFile" type="file" accept=".bin"><button id="fwBtn" onclick="fwUpload()">Update</button></div>
+    <p class="hint" id="fwState"></p>
+
+    <h3 style="font-size:14px;margin:14px 0 2px">Pairings</h3>
+    <p class="hint">The tool remembers the devices it has paired with (not their keys). Forget them all:</p>
+    <div class="row"><button onclick="forget()">Forget pairings</button></div>
+    <p class="hint">Keys and PINs are never stored on this tool. Write them down where you keep your passwords.</p>
+  </details>
+</div>
+<p class="hint" style="text-align:center">Shelly Swiss Knife - open source, MIT. Not affiliated with Shelly Group.</p>
+</main>
+<script>
+let devs=[],sel=null,lastEv=0,evList=[],job=null,jobPoll=null;
+const $=id=>document.getElementById(id);
+const pinOf=id=>$(id).value.replace(/\D/g,'');   // digits only: a password manager may add spaces or invisible characters
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(u){const r=await fetch(u,{cache:'no-store'});return r.json()}
+async function post(u,data){const b=new URLSearchParams(data);const r=await fetch(u,{method:'POST',body:b});return r.json()}
+function copy(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1200)}};
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done);return}
+ const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}
+function bars(r){return r>-60?'▂▄▆█':r>-70?'▂▄▆':r>-80?'▂▄':'▂'}
+function kind(d){return d.model||d.name||(d.bthome?'BTHome device':'Shelly device')}
+function title(d){return d.label||kind(d)}
+function draw(){
+ const list=[...devs].sort((a,b)=>(b.pairing-a.pairing)||(a.age-b.age)||(b.rssi-a.rssi));
+ $('count').textContent=list.length?list.length+' seen':'';
+ $('devs').innerHTML=list.length?list.map(d=>`<div class="dev${sel===d.mac?' sel':''}" onclick="pick('${d.mac}')">
+  <div class="top"><span><b>${esc(title(d))}</b>${d.pairing?'<span class="badge b-pair">PAIRING</span>':''}${d.bthome?(d.encrypted?'<span class="badge b-enc">ENCRYPTED</span>':'<span class="badge b-plain">PLAIN</span>'):''}${d.verify?'<span class="badge b-ver">VERIFY</span>':''}</span>
+  <span class="hint">${bars(d.rssi)} ${d.rssi} dBm${d.battery>=0?' · '+d.battery+' %':''} · ${d.age}s</span></div>
+  <div class="hint"><span class="mono">${d.mac}</span>${d.label?' · '+esc(kind(d)):''}${d.last?' · '+esc(d.last):''}</div></div>`).join(''):'<p class="hint">Nothing yet - Shelly BLU devices send when pressed, and every few minutes.</p>';
+ const d=devs.find(x=>x.mac===sel);
+ $('act').hidden=!d;
+ if(d){$('actTitle').textContent=title(d);$('actMac').textContent=d.mac;
+  $('actState').innerHTML=(d.pairing?'<b style="color:var(--ok)">In pairing mode now.</b> ':'Not in pairing mode - hold its button > 10 s first. ')+(d.bthome?(d.encrypted?'Sends encrypted.':'Sends unencrypted.'):'')}
+ drawEvents()}
+function pick(m){sel=m;const d=devs.find(x=>x.mac===m);$('label').value=d?d.label:'';draw()}
+async function saveName(){const r=await post('/api/name',{mac:sel,name:$('label').value.trim()});if(!r.ok)alert(r.error);else pollDevices()}
+function drawEvents(){
+ const only=$('onlySel').checked&&sel;
+ const l=evList.filter(e=>!only||e.mac===sel).slice(-60).reverse();
+ if(l.length)$('evs').innerHTML=l.map(e=>`<div class="ev ${e.kind}"><span class="t">${e.ago}s</span><span class="mono">${e.mac.slice(-8)}</span><span class="x">${esc(e.text)}</span></div>`).join('')}
+async function pollDevices(){try{devs=await get('/api/devices');draw()}catch(e){}}
+async function pollEvents(){try{const r=await get('/api/events?since='+lastEv);const now=Date.now();
+ evList.forEach(e=>e.ago=Math.round((now-e.at)/1000));
+ r.events.forEach(e=>{e.at=now-e.ago*1000;evList.push(e)});if(evList.length>200)evList=evList.slice(-200);lastEv=r.seq;drawEvents()}catch(e){}}
+function showJob(j){job=j;$('jobCard').hidden=j.status==='idle';
+ $('jobStatus').innerHTML=j.status==='running'?'working...':j.status==='done'?'<span style="color:var(--ok)">done</span>':'<span class="err">failed</span>';
+ $('jobLog').textContent=j.log.join('\n');$('jobLog').scrollTop=1e6;
+ let h='';
+ if(j.pin)h+=`<div class="result"><div class="hint">PIN - <b>save it now</b> (password manager). It is needed to connect to the device again.</div><div class="row"><span class="v">${j.pin}</span><button class="small" onclick="copy('${j.pin}',this)">Copy</button></div></div>`;
+ if(j.key){const n=j.mac.replace(/:/g,'').slice(-4).toLowerCase();
+  h+=`<div class="result"><div class="hint">Encryption key of ${j.mac}</div><div class="row"><span class="v">${j.key}</span><button class="small" onclick="copy('${j.key}',this)">Copy</button></div>
+  <div class="hint">Home Assistant (BTHome integration): paste it as the <b>bindkey</b>.</div>
+  <div class="hint">ESPHome secrets.yaml: <span class="mono">blu_key_${n}: "${j.key}"</span> <button class="small" onclick="copy('blu_key_${n}: &quot;${j.key}&quot;',this)">Copy</button></div>
+  <div class="hint">Press the device now: "decrypted OK" lines below prove the key.</div></div>`;$('verKey').value=j.key}
+ if(j.status==='failed'&&j.error)h+=`<p class="err">${esc(j.error)}</p>`;
+ $('jobResult').innerHTML=h;
+ if(j.status!=='running'&&jobPoll){clearInterval(jobPoll);jobPoll=null}}
+async function pollJob(){try{showJob(await get('/api/job'))}catch(e){}}
+async function run(u,data){const r=await post(u,data);if(!r.ok){alert('The tool says: '+r.error);return}
+ $('onlySel').checked=true;pollJob();if(!jobPoll)jobPoll=setInterval(pollJob,700)}
+function encrypt(){const pin=pinOf('pin');if(pin&&pin.length!==6){alert('PIN: 6 digits please (got '+pin.length+')');return}
+ if(!confirm('Turn encryption on for '+sel+'?\n\nIt can only be turned off by a factory reset. The PIN and key are shown once - save them.'))return;
+ run('/api/encrypt',{mac:sel,pin})}
+function readKey(){const pin=pinOf('pin');if(pin.length!==6){alert('Type the device\'s PIN (6 digits) in the PIN field first'+(pin.length?' - got '+pin.length:''));return}run('/api/read-key',{mac:sel,pin})}
+function factoryReset(){const pin=pinOf('pin');if(pin&&pin.length!==6){alert('PIN: 6 digits please (got '+pin.length+')');return}
+ if(!confirm('Factory-reset '+sel+'?'))return;run('/api/factory-reset',{mac:sel,pin})}
+async function verify(){const key=$('verKey').value.trim();if(!/^[0-9a-fA-F]{32}$/.test(key)){alert('The key must be 32 hex characters');return}
+ const r=await post('/api/verify',{mac:sel,key});if(!r.ok)alert(r.error);else $('onlySel').checked=true}
+async function verifyStop(){await post('/api/verify',{mac:sel||'',key:''})}
+async function forget(){if(!confirm('Forget all pairings?'))return;const r=await post('/api/forget-bonds',{});alert(r.ok?'Done':r.error)}
+async function wifiPw(){const p=$('wpw').value;if(p.length<8){alert('At least 8 characters');return}
+ const r=await post('/api/wifi-password',{password:p});alert(r.ok?'Saved - the tool restarts. Join its Wi-Fi with the new password.':r.error)}
+$('onlySel').onchange=drawEvents;
+let info=null;
+async function pollInfo(){try{info=await get('/api/info');const h=info.home;
+ $('info').textContent=info.ssid+' · v'+info.version+(h.connected?' · home '+h.ip:'');
+ $('homeHost').textContent=h.host;
+ $('homeState').innerHTML=!h.ssid?'Not joined to a home network.':h.connected?`Joined <b>${esc(h.ssid)}</b>: <span class="mono">http://${esc(h.ip)}/</span> or <span class="mono">http://${esc(h.host)}/</span>`:`Joining <b>${esc(h.ssid)}</b>... (not connected yet${h.error?': '+esc(h.error):''})`;
+ $('fwVer').textContent='v'+info.version;
+ $('toolPwRow').style.display=info.default_password?'':'none'}catch(e){}}
+async function homeWifi(){const ssid=$('hssid').value.trim();if(!ssid){alert('Type the network name');return}
+ const d={ssid,password:$('hpw').value};
+ if(info&&info.default_password){const t=$('htool').value;if(t.length<8){alert('Give this tool a password of its own (8+ characters): it is the login from your home network, and the password of its own Wi-Fi from now on.');return}d.tool_password=t}
+ const r=await post('/api/home-wifi',d);
+ alert(r.ok?'Saved - the tool restarts and joins '+ssid+'.'+(d.tool_password?' Its own Wi-Fi now has your new password: join it again with that one (on a phone: forget the network first).':'')+' The page shows its home address once it is connected.':r.error)}
+async function homeForget(){if(!confirm('Leave the home network?'))return;const r=await post('/api/home-wifi',{ssid:'',password:''});alert(r.ok?'Done - the tool restarts.':r.error)}
+async function namesExport(){$('namesTxt').value=JSON.stringify(await get('/api/names'),null,1)}
+async function namesImport(){const t=$('namesTxt').value.trim();try{JSON.parse(t)}catch(e){alert('That is not valid JSON');return}
+ const r=await post('/api/names',{json:t});alert(r.ok?'Imported '+r.imported+' names':'Imported '+(r.imported||0)+'; '+r.error);pollDevices()}
+function fwUpload(){const f=$('fwFile').files[0];if(!f){alert('Pick the -update.bin file first');return}
+ if(!confirm('Update the tool with '+f.name+'? It restarts afterwards.'))return;
+ const x=new XMLHttpRequest(),st=$('fwState'),btn=$('fwBtn');btn.disabled=true;
+ x.upload.onprogress=e=>{if(e.lengthComputable)st.textContent='Uploading... '+Math.round(100*e.loaded/e.total)+' %'};
+ x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}
+  if(!r.ok){st.innerHTML='<span class="err">'+esc(r.error||('failed ('+x.status+')'))+'</span>';btn.disabled=false;return}
+  const was=info&&info.version;st.textContent='Done - restarting with v'+r.version+'...';
+  let n=0;const t=setInterval(async()=>{n++;try{const i=await get('/api/info');if(i.version!==was||n>20){clearInterval(t);location.reload()}}catch(e){}if(n>30){clearInterval(t);st.textContent='Restarted - if the page does not come back, join the tool\'s Wi-Fi again.'}},2000)};
+ x.onerror=()=>{st.innerHTML='<span class="err">the upload broke off</span>';btn.disabled=false};
+ x.open('POST','/api/firmware');x.setRequestHeader('Content-Type','application/octet-stream');x.send(f)}
+pollInfo();setInterval(pollInfo,10000);
+pollDevices();pollEvents();pollJob();setInterval(pollDevices,2000);setInterval(pollEvents,1000);
+</script>
+</body>
+</html>
